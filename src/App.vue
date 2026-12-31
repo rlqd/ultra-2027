@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import {computed,ref,onMounted,onUnmounted,watch} from 'vue'
 import {machines,loot,chests,landscape} from './art'
 import {animate,fireworks,sprites} from './effects'
@@ -31,7 +31,7 @@ function persist(){save('run',JSON.stringify(run.value))}
 function restart(){run.value=newRun();selected.value=-1;close();home();persist()}
 function collect(i:number){
  if(run.value.found[i])return
- run.value.found[i]=true;selected.value=i;hover.value=-1;persist()
+ run.value.found[i]=true;selected.value=-1;hover.value=-1;persist()
  notice(l.value.found+' • '+l.value.tools[i]);beep(870)
 }
 function inspect(i:number){
@@ -39,12 +39,17 @@ function inspect(i:number){
 }
 function use(i:number){
  if(!run.value.found[i]){
+ if(panel.value==='machine')close()
+ const [x,y]=loot[i]!
+ center(x,y-10)
  notice(l.value.tools[i]+' • '+l.value.hints[i])
- if(!panel.value){const [x,y]=loot[i]!;center(x,y-10)}
  return
  }
- selected.value=i
- if(panel.value!=='machine'||!faults.value.length){notice(l.value.tools[i]!);beep();return}
+ if(panel.value!=='machine'||!faults.value.length){
+ selected.value=selected.value===i?-1:i
+ notice(selected.value===-1?'':l.value.tools[i]!);beep();return
+ }
+ selected.value=-1
  const j=faults.value.indexOf(i)
  if(j<0){notice(l.value.wrong);beep(130);return}
  faults.value.splice(j,1);persist();beep(faults.value.length?640:1060)
@@ -62,14 +67,18 @@ function center(x:number,y:number){
  const hw=width.value/scale.value/2, hh=height.value/scale.value/2
  cx.value=clamp(x,hw,768-hw);cy.value=clamp(y,Math.min(212,hh+10),Math.max(212,451-hh))
 }
-function home(){zoom.value=1;center(384,212)}
+function home(){
+ zoom.value=1
+ const clearance=height.value<=510?68:Math.min(74,height.value*.074)+50
+ center(384,Math.max(212,360-(height.value/2-clearance)/scale.value))
+}
 function magnify(f:number,x=width.value/2,y=height.value/2){
  const old=scale.value;zoom.value=clamp(zoom.value*f,1,3.5)
  const change=1/old-1/scale.value
  center(cx.value+(x-width.value/2)*change,cy.value+(y-height.value/2)*change)
 }
 function resize(){
- width.value=innerWidth;height.value=innerHeight;center(cx.value,cy.value)
+ width.value=innerWidth;height.value=innerHeight;if(zoom.value===1)home();else center(cx.value,cy.value)
  fx.value!.width=innerWidth;fx.value!.height=innerHeight
 }
 const pointers=new Map<number,PointerEvent>()
@@ -95,7 +104,10 @@ function move(e:PointerEvent){
 }
 function clicked(e:MouseEvent,i:number){
  if(dragged&&e.detail)return
- if(i<5)inspect(i);else collect(i-5)
+ if(i>=5){collect(i-5);return}
+ const held=selected.value
+ inspect(i)
+ if(held!==-1&&faults.value.includes(held))use(held)
 }
 function key(e:KeyboardEvent){
  if(e.key==='Escape')close()
@@ -123,6 +135,7 @@ onMounted(()=>{
 onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventListener('keydown',key);cancelAnimationFrame(frame);clearTimeout(timer);void audio?.close()})
 </script>
 <template>
+<canvas v-show="panel==='win'" ref="fx" class="fx"/>
 <main :inert="!!panel" @pointerdown="down" @pointermove="move" @pointerup="pointers.delete($event.pointerId)" @pointercancel="pointers.delete($event.pointerId)" @wheel.prevent="magnify(Math.exp(-$event.deltaY*.0015),$event.clientX,$event.clientY)">
  <div class="world" :style="worldStyle">
  <canvas ref="surface" width="768" height="1050"/>
@@ -170,9 +183,9 @@ onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventL
  </section>
  <div v-else class="victory"><h1>ULTRA</h1><h2>{{l.win}}</h2><button class="frame action" @click="restart">{{l.again}}</button><button class="frame action" @click="close">{{l.back}}</button></div>
 </div>
-<canvas v-show="panel==='win'" ref="fx" class="fx"/>
+
 <footer v-if="!panel||panel==='machine'">
- <output v-if="message">{{message}}</output>
+ <output v-if="message" :class="{hint:!panel}">{{message}}</output>
  <div class="bar frame" :aria-label="l.toolsLabel">
  <button v-for="(name,i) in l.tools" :key="i" :aria-label="name" :title="name" :class="{empty:!run.found[i],chosen:selected===i}" @click="use(i)">
  <img :src="icons[i]"><sub>{{i+1}}</sub>

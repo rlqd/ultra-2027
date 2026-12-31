@@ -1,9 +1,11 @@
-﻿@import '@fontsource/jersey-10/latin.css';
+@import '@fontsource/jersey-10/latin.css';
 @import '@fontsource/press-start-2p/latin.css';
 @import '@fontsource/press-start-2p/cyrillic.css';
+@import '@fontsource/pixelify-sans/cyrillic-600.css';
+@import '@fontsource/pixelify-sans/latin-600.css';
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#162561;color:white;font:26px/1 'Jersey 10',monospace;overscroll-behavior:none;overflow:hidden;--edge:clamp(12px,1.65vw,28px);--btn:46px;--slot:clamp(44px,7.4vh,74px)}
-:lang(ru) body{font: bold 17px/1.35 monospace}
+html:lang(ru) body{font:600 18px/1.23 'Pixelify Sans',monospace}
 main,.shade,.fx{position:fixed;inset:0;overflow:hidden;touch-action:none}
 main{cursor:grab}
 main:active{cursor:grabbing}
@@ -30,7 +32,7 @@ small{display:flex;gap:3px;margin-top:4px}
 i{background:#0c1123;box-shadow:0 1px #546177;height:7px;flex:1}
 .green{background:#55ebb2}
 .zoom{position:fixed;right:var(--edge);bottom:var(--edge);flex-direction:column}
-footer{position:fixed;bottom:var(--edge);left:50%;transform:translateX(-50%);z-index:4}
+footer{position:fixed;bottom:var(--edge);left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:4}
 .bar{display:flex;padding:6px;gap:4px;background:#56667b;box-shadow:inset 3px 3px #99aabe,inset -3px -3px #2a3042,0 4px #070d1ba6}
 .bar button{position:relative;width:var(--slot);height:var(--slot);display:grid;place-items:center;background:#30394c;box-shadow:inset 3px 3px #101629,inset -2px -2px #a0acc0}
 .bar img{width:77%}
@@ -38,10 +40,12 @@ footer{position:fixed;bottom:var(--edge);left:50%;transform:translateX(-50%);z-i
 .bar button:hover{background:#42536b}
 .bar .chosen{outline:3px solid #ffc448;outline-offset:-2px;background:#5d4b36}
 sub{font:18px 'Jersey 10';position:absolute;bottom:2px;right:6px;color:#b4bfd1}
-output{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:min(92vw,620px);background:#101525f5;padding:9px 16px;border:2px solid #8792a8;color:#ffe092}
-.shade{background:#080e21a8;display:grid;place-items:center;padding:14px;z-index:2}
+output{pointer-events:none;position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:min(92vw,620px);background:#101525f5;padding:9px 16px;border:2px solid #8792a8;color:#ffe092}
+output.hint{position:fixed;bottom:auto;top:var(--edge);max-width:44vw}
+@media(max-width:960px){output.hint{top:calc(var(--edge) + 59px);max-width:90vw}}
+.shade{grid-template-rows:minmax(0,1fr);background:#080e21a8;display:grid;place-items:center;padding:14px;z-index:2}
 .machine{padding-bottom:calc(var(--slot) + var(--edge) + 67px)}
-section{position:relative;padding:26px;width:min(460px,94vw);max-height:100%;overflow:auto;touch-action:pan-y}
+section{position:relative;padding:26px;width:min(460px,94vw);max-height:100%;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 h2{font-size:1.25em;font-weight:400;margin:0 28px 15px 0}
 .exit{position:absolute;right:10px;top:9px;width:36px;height:36px;font:32px monospace}
 p{margin:12px 0;line-height:1.1;color:#dbebfe}
@@ -51,15 +55,15 @@ p{margin:12px 0;line-height:1.1;color:#dbebfe}
 .row strong{display:block;font-size:.84em;color:#9fafc7;font-weight:400}
 .ready strong,.ready b,.ok{color:#69f2bd}
 .action{display:inline-block;width:auto;text-align:center;color:#ffda68}
-.win{background:#070d27e6}
-.victory{text-align:center;z-index:5}
+.win{background:#070d27df;z-index:auto}
+.victory{position:relative;text-align:center;z-index:5}
 h1,.victory h2{font:clamp(36px,14vw,134px) 'Press Start 2P';color:#ffce49;text-shadow:0 6px #cf6428,0 12px #6c2b39,0 16px #100c24;margin:0 0 38px}
 .victory h2{font-size:clamp(13px,3.6vw,38px);color:white;text-shadow:0 4px #626faf}
 .victory button{margin:5px;padding:14px 22px}
-.fx{z-index:2}
+.fx{z-index:3;opacity:.85}
 @media(max-width:740px),(max-height:510px){
  body{--btn:40px;--slot:clamp(40px,13.6vw,54px);--edge:10px;font-size:22px}
- :lang(ru) body{font-size:15px}
+ html:lang(ru) body{font-size:16px}
  .progress{gap:7px;padding:6px 10px 8px}
  .progress svg{width:24px}
  .progress span{min-width:94px}
@@ -79,6 +83,6 @@ h1,.victory h2{font:clamp(36px,14vw,134px) 'Press Start 2P';color:#ffce49;text-s
  .row{padding:4px 8px;font-size: .9em}
  .row img{width:31px}
  h2,p{margin-block:5px}
- output{bottom:2px;pointer-events:none}
+ output.hint{top:8px;max-width:42vw}output{bottom:calc(100% + 2px);pointer-events:none;font-size:16px;padding:4px}
 }
 @media(max-width:365px){.progress svg{display:none}nav{gap:2px}body{--btn:36px;--edge:6px}}

@@ -1,4 +1,4 @@
-﻿import { machines,loot,chests } from './art'
+import { machines,loot,chests } from './art'
 export function tool(i:number){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=24
  const c=canvas.getContext('2d')!
@@ -37,6 +37,32 @@ export function animate(c:CanvasRenderingContext2D,t:number,found:boolean[],faul
  r(647,87,4,4,Math.sin(t*5)>0?'#ff4853':'#881e32')
  machines.forEach(([x,b,w,h],i)=>{
  const down=!!faults[i]?.length
+ if(i===1||i===3){
+ const radius=i===1?17:9
+ const cy=i===1?207:318
+ for(const cx of (i===1?[x]:[x-25,x,x+25])){
+ for(let j=-radius;j<=radius;j++){
+ const half=Math.round(Math.sqrt(radius**2-j*j))
+ r(cx-half,cy+j,2*half+1,1,'#b3d0df')
+ if(half>=2)r(cx-half+2,cy+j,2*half-3,1,'#142238')
+ }
+ for(let a=0;a<6;a++)for(let j=2;j<radius-2;j++){
+ const angle=a*Math.PI/3+j*.047+(down?0:t*3)
+ r(cx+Math.cos(angle)*j-1,cy+Math.sin(angle)*j-1,3,3,i===1?'#55dbf4':'#8595aa')
+ }
+ r(cx-3,cy-3,7,7,ink);r(cx-2,cy-2,5,5,'#e39a33');r(cx-1,cy-1,3,3,'#ffdf77')
+ }
+ }
+ if(i===2||i===1)for(const a of (i===1?[-38,38]:[-27,0,27])){
+ for(let j=0;j<4;j++)r(x+a+Math.sin(j*34+t)*4,b-24-(t*(down?3:12)+j*9)%24,2,2,'#daffffbd')
+ }
+ if(i===0)for(let j=0;j<7;j++){
+ const f=(t*1.2+j*.37)%1
+ r(x-12+j*4,b-20-f*10,2,3,'#ffeb60')
+ }
+ if(!down){
+ for(let j=0;j<6;j++)r(x-13+j*5,b-3,3,2,Math.floor(t*7)%6===j?'white':'#25e597')
+ }
  if(hover===i){c.strokeStyle='#ffdc74';c.lineWidth=1;c.strokeRect(x-w/2-2,b-h-2,w+4,h+3)}
  r(x-8,b-12,11,6,down?'#e73838':'#3bee9f');r(x+5,b-12,3,3,'#ffe589')
  const y=b-h-10+Math.round(Math.sin(t*2+i))

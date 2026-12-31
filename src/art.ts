@@ -1,4 +1,4 @@
-﻿export const machines = [[144,254,74,67],[384,254,100,85],[622,254,84,64],[217,354,78,51],[548,354,78,51]] as const
+export const machines = [[144,254,74,67],[384,254,100,85],[622,254,84,64],[217,354,78,51],[548,354,78,51]] as const
 export const loot = [[89,254],[281,354],[455,238],[681,254],[504,354],[315,195]] as const
 export const chests = [0,2,4]
 const ink='#10162a', frost='#edffff', gold='#ffbf42', iron='#58687e', pale='#a2b3bd'
@@ -32,9 +32,15 @@ function tree(x:number,y:number,h:number,far=false){
  r(x-w,top+j*1.3,w+rand(w),3,'#1c5260')
  r(x-w,top+j*1.3,w*.65,3,'#367782')
  }}
- if(!far) for(let j=0;j<wide;j+=3){
- const b=top+j*1.22
- r(x-j,b,j*2+1,4,'#76add1'); r(x-j,b,j+rand(j+1)+1,2,'#dfffff')
+ if(!far){
+ for(let side of [-1,1])for(let j=0;j<wide;j+=3){
+ const b=top+j*1.22,a=x+j*side-2
+ r(a,b,5,5+rand(6),'#10354a')
+ r(a,b-2,5,4+rand(4),side<0?'#277378':'#205063')
+ r(a,b-3,5,3+rand(3),'#84bcdc')
+ r(a,b-3,4,rand(3)+1,'#defaff')
+ }
+ for(let j=0;j<wide;j+=3)r(x-j*.4,top+j,2+rand(4),2,'#499497')
  }
  }
 }
@@ -150,7 +156,16 @@ function machine(i:number){
  for(let a=0;a<3;a++){vent(x+2+a*25,y+3,24);r(x+6+a*25,y+29,16,4,'#ff9e36')}
  }else{
  for(let j=0;j<3;j++)box(x+4,y+4+j*10,w-8,10,'#755ba9','#dfbcff')
+ for(let j=0;j<6;j++){
+ const a=x+16+j*8
+ r(a,y+6,5,26,'#36275d');r(a+1,y+6,3,24,'#d8afff');r(a+1,y+6,1,22,'#ffffff')
+ }
+ glow(cx,y+19,32,'#ca81ff69')
  for(let a of [x+6,x+w-14])pipe(a,y,h,true,false)
+ }
+ for(let a of [x,x+w-14]){
+ box(a,y,14,7,'#d8a23f','#ffdd69')
+ for(let j=0;j<3;j++)for(let n=0;n<4;n++)r(a+2+j*4+n,y+5-n,2,1,ink)
  }
  beam(x-2,b-7,w+4,7)
  for(let a of [x+1,x+w-17])vent(a,b-17,16)
@@ -178,7 +193,7 @@ export function landscape(){
  for(let j=0;j<23;j++)for(let x of [280+j*4,480-j*4]){r(x,130-j*2,8,7,iron);r(x,127-j*2,8,4,frost)}
  sign()
  for(let x of [552,582]){tank(x,119,29,52,'#268598');snow(x+2,119,25)}
- pipe(627,142,55);pipe(672,142,29,true)
+ pipe(605,142,74);pipe(672,142,29,true);pipe(605,142,24,true)
  beam(645,105,8,55);r(648,89,2,19,ink)
  for(let j=0;j<3;j++)r(638-j*3,103+j*9,22+j*6,3,ink)
  room(62,161,164,97,0);room(286,133,196,125,1);room(542,161,164,97,2)
@@ -191,6 +206,11 @@ export function landscape(){
  for(let x=296;x<470;x+=14)box(x,309,14,45,'#21283a','#384254')
  pipe(296,314,176);pipe(296,340,176,false,false)
  for(let x of [330,382,434])lamp(x,320)
+ for(let x of [305,446]){
+ box(x,331,15,19,'#96552f','#e2994c')
+ for(let j=0;j<3;j++)r(x+2,333+j*6,11,2,'#472732')
+ }
+ for(let x of [329,411]){beam(x,345,26,6);vent(x+5,332,14)}
  room(134,286,172,72,3);room(462,286,172,72,4)
  for(let x of [155,591]){
  r(x,260,15,94,ink)
