@@ -1,9 +1,9 @@
-﻿import { readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-const notices = ['jersey-10', 'pixelify-sans', 'press-start-2p'].map((font) =>
+const notices = ['jersey-10', 'exo-2', 'press-start-2p'].map((font) =>
   readFileSync(new URL('./node_modules/@fontsource/' + font + '/LICENSE', import.meta.url), 'utf8'),
 )
 export default defineConfig({
