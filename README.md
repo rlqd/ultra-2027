@@ -12,6 +12,15 @@ Open dist/index.html after building, or use the development server. Progress, so
 - Open the gear panel to check the machines. The help panel lets you restart.
 - Keyboard controls include arrow keys to pan, + and − to zoom, 1–6 for tools, and Escape to close a panel.
 
+## Docker
+
+Build and serve the game at [localhost:8080](http://localhost:8080) with Docker.
+
+```sh
+docker build -t ultra-2027:local .
+docker run --rm -p 127.0.0.1:8080:80 ultra-2027:local
+```
+
 ## Development
 
 Use Node.js 22.12+ and npm. Run `npm ci` and `npm run dev`. Run `npm run build` to type-check and generate a standalone HTML file with embedded fonts, scripts and styles.
