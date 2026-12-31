@@ -76,3 +76,32 @@ test('finish on a phone by dragging between factories and tapping the artwork wi
   await page.waitForTimeout(120)
   expect(await page.locator('.fx').screenshot()).not.toEqual(first)
 })
+
+test('raised terrain joins the soil without a buried strip of grass or tree pixels', async ({
+  page,
+}) => {
+  await page.goto('./index.html')
+  const gaps = await page.locator('main canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const context = canvas.getContext('2d')!
+    // The map starts 400 pixels down the canvas. Check the join beneath each snow bank.
+    const strip = context.getImageData(0, 400 + 258, canvas.width, 3)
+    const gaps: number[] = []
+    for (const [start, end] of [
+      [0, 57],
+      [231, 267],
+      [493, 536],
+      [712, 768],
+    ] as const) {
+      for (let x = start; x < end; x++) {
+        for (let row = 0; row < strip.height; row++) {
+          const i = (row * strip.width + x) * 4
+          const [red, green, blue, alpha] = strip.data.slice(i, i + 4)
+          // Dirt is warm brown, unlike foliage, snow or the dark background.
+          if (alpha !== 255 || red! <= green! || red! < blue!) gaps.push(x)
+        }
+      }
+    }
+    return gaps
+  })
+  expect(gaps).toEqual([])
+})

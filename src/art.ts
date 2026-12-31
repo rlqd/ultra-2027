@@ -19,6 +19,8 @@ const ink = '#10162a',
   gold = '#ffbf42',
   iron = '#58687e',
   pale = '#a2b3bd'
+const snowLine = 253
+const soilLine = 260
 let c: CanvasRenderingContext2D
 let seed = 99
 function rand(n: number) {
@@ -42,15 +44,20 @@ function glow(x: number, y: number, size: number, color: string) {
   c.fillStyle = g
   c.fillRect(x - size, y - size, size * 2, size * 2)
 }
-function snow(x: number, y: number, w: number) {
+function snow(x: number, y: number, w: number, maxDrip = 5) {
   r(x, y, w, 5, '#86bddd')
   r(x, y, w, 3, frost)
   for (let i = 0; i < w - 4; i += 4 + rand(12)) {
     r(x + i, y - 1, 4, 2, frost)
-    r(x + i, y + 3, 2, rand(6), '#b2e5fc')
+    r(x + i, y + 3, 2, Math.min(maxDrip, rand(6)), '#b2e5fc')
   }
 }
 function tree(x: number, y: number, h: number, far = false) {
+  // Low boughs and trunks must never paint over the snow or soil.
+  c.save()
+  c.beginPath()
+  c.rect(0, 0, 768, snowLine)
+  c.clip()
   const k = h / 90
   r(x - 3 * k, y - h * 0.8, 6 * k, h * 0.8, '#252137')
   for (let i = 4; i >= 0; i--) {
@@ -77,6 +84,7 @@ function tree(x: number, y: number, h: number, far = false) {
       for (let j = 0; j < wide; j += 3) r(x - j * 0.4, top + j, 2 + rand(4), 2, '#499497')
     }
   }
+  c.restore()
 }
 function sky() {
   const g = c.createLinearGradient(0, -16, 0, 218)
@@ -228,8 +236,8 @@ function ground() {
         if (tile === '#') rock((column + i) * rockSize, 290 + (row + j) * rockSize, ore)
       }),
     )
-  r(0, 254, 768, 6, '#37615c')
-  snow(0, 253, 768)
+  r(0, snowLine + 1, 768, soilLine - snowLine - 1, '#37615c')
+  snow(0, snowLine, 768, 3)
 }
 // Snow-capped dirt steps break up the cutaway.
 function terrainDetails() {
@@ -241,7 +249,7 @@ function terrainDetails() {
     [231, 248, 36],
     [493, 250, 43],
   ] as const) {
-    r(x, y, w, 258 - y, '#533840')
+    r(x, y, w, soilLine - y, '#533840')
     for (let j = 0; j < w; j += 4)
       for (let a = y + 4; a < 255; a += 4)
         r(x + j, a, 3 + rand(2), 2 + rand(3), ['#795240', '#5c3b36', '#432d38'][rand(3)]!)
@@ -512,7 +520,7 @@ export function landscape() {
     beam(x, 195, 24, 5)
     vent(x + 4, 238, 16)
   }
-  for (let x of [28, 736]) tree(x, 264, 70)
+  for (const x of [28, 736]) tree(x, 264, 70)
   terrainDetails()
   for (let x of [190, 568]) {
     r(x, 261, 22, 77, ink)
