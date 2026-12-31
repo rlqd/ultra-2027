@@ -1,14 +1,13 @@
-﻿export type Run = { found: boolean[], faults:number[][] }
+export type Run = { found: boolean[], faults:number[][] }
 export function newRun():Run{
  const faults:number[][]=Array.from({length:5},()=>[])
  const tools=[0,1,2,3,4,5]
- const pick=(a:number[])=>a[Math.floor(Math.random()*a.length)]!
+ const pick=<T>(a:T[])=>a[Math.floor(Math.random()*a.length)]!
  for(const tool of tools){
  const choices=faults.filter(a=>a.length<3)
  const empty=choices.filter(a=>!a.length)
- pickGroup(empty.length?empty:choices).push(tool)
+ pick(empty.length?empty:choices).push(tool)
  }
- function pickGroup(groups:number[][]){return groups[Math.floor(Math.random()*groups.length)]!}
  for(const group of faults){
  const size=1+Math.floor(Math.random()*3)
  while(group.length<size)group.push(pick(tools.filter(t=>!group.includes(t))))
@@ -31,7 +30,7 @@ export const en={
  tools:['Wrench','Hammer','Screwdriver','Soft Mallet','Soldering Iron','Crowbar'],
  faults:['Loose pipe','Dented casing','Loose screws','Stuck rotor','Broken circuit','Jammed hatch'],
  hints:['Check the furnace chest','Look beside the grinder','Check the turbine chest','Look beside the reactor','Check the freezer chest','Check the left turbine shelf'],
- title:'Machines',help:'How to play',sound:'Sound',close:'Close',toolsLabel:'Tools',online:'Machine online',found:'Found',fixed:'Repaired',missing:'Find this tool first',select:'Choose a matching tool below',wrong:'Try a different tool',again:'Play again',lang:'Русский',zoom:'Zoom in',out:'Zoom out',chest:'Chest',show:'Show on map',
+ title:'Machines',help:'How to play',sound:'Sound',close:'Close',toolsLabel:'Tools',online:'Machine online',found:'Found',fixed:'Repaired',pan:'Drag to explore',apply:'Use',select:'Choose a matching tool below',wrong:'Try a different tool',again:'Play again',lang:'Русский',zoom:'Zoom in',out:'Zoom out',chest:'Chest',
  guide:['Find six tools in chests and on factory shelves. Select an empty slot for a hint.','Open a machine marked with ! and use the matching tools to fix its faults.','Drag to explore. Zoom with + and −, the mouse wheel or a pinch.'],
  win:'Happy new year 2027!',restart:'Restart',confirm:'Start a new game? Your repairs will be lost.',cancel:'Cancel',back:'Back to map'
 }
@@ -40,7 +39,7 @@ export const ru:typeof en={
  tools:['Гаечный ключ','Молоток','Отвёртка','Киянка','Паяльник','Монтировка'],
  faults:['Труба разболталась','Вмятина на корпусе','Винты ослабли','Ротор застрял','Схема повреждена','Люк заклинило'],
  hints:['Проверьте сундук у печи','Посмотрите у дробилки','Проверьте сундук у турбины','Посмотрите у реактора','Проверьте сундук у морозильной камеры','Осмотрите левую полку у турбины'],
- title:'Машины',help:'Как играть',sound:'Звук',close:'Закрыть',toolsLabel:'Инструменты',online:'Машина работает',found:'Найдено',fixed:'Исправлено',missing:'Сначала найдите инструмент',select:'Выберите подходящий инструмент внизу',wrong:'Попробуйте другой инструмент',again:'Играть снова',lang:'English',zoom:'Приблизить',out:'Отдалить',chest:'Сундук',show:'Показать на карте',
+ title:'Машины',help:'Как играть',sound:'Звук',close:'Закрыть',toolsLabel:'Инструменты',online:'Машина работает',found:'Найдено',fixed:'Исправлено',pan:'Двигайте карту',apply:'Чинить',select:'Выберите подходящий инструмент внизу',wrong:'Попробуйте другой инструмент',again:'Играть снова',lang:'English',zoom:'Приблизить',out:'Отдалить',chest:'Сундук',
  guide:['Найдите шесть инструментов в сундуках и на полках. Нажмите на пустую ячейку для подсказки.','Откройте машину со знаком ! и устраните поломки подходящими инструментами.','Перетаскивайте карту. Меняйте масштаб кнопками + и −, колёсиком мыши или двумя пальцами.'],
  win:'С Новым годом 2027!',restart:'Начать заново',confirm:'Начать новую игру? Весь прогресс будет потерян.',cancel:'Отмена',back:'На карту'
 }

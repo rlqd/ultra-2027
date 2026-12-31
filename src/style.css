@@ -31,15 +31,16 @@ b,h2{color:#ffce53;font-weight:400}
 small{display:flex;gap:3px;margin-top:4px}
 i{background:#0c1123;box-shadow:0 1px #546177;height:7px;flex:1}
 .green{background:#55ebb2}
+.pan{position:fixed;bottom:calc(var(--slot) + var(--edge) + 29px);left:50%;transform:translateX(-50%);font-size:.9em;text-shadow:2px 2px #101427;color:#ffdf87;white-space:nowrap;pointer-events:none}
 .zoom{position:fixed;right:var(--edge);bottom:var(--edge);flex-direction:column}
 footer{position:fixed;bottom:var(--edge);left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:4}
 .bar{display:flex;padding:6px;gap:4px;background:#56667b;box-shadow:inset 3px 3px #99aabe,inset -3px -3px #2a3042,0 4px #070d1ba6}
 .bar button{position:relative;width:var(--slot);height:var(--slot);display:grid;place-items:center;background:#30394c;box-shadow:inset 3px 3px #101629,inset -2px -2px #a0acc0}
-.bar img{width:77%}
+.bar img{width:77%;position:relative;z-index:1}
 .bar .empty img{filter:brightness(0);opacity:.44}
 .bar button:hover{background:#42536b}
 .bar .chosen{outline:3px solid #ffc448;outline-offset:-2px;background:#5d4b36}
-sub{font:18px 'Jersey 10';position:absolute;bottom:2px;right:6px;color:#b4bfd1}
+sub{z-index:2;font:18px 'Jersey 10';position:absolute;bottom:2px;right:6px;color:#b4bfd1}
 output{pointer-events:none;position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:min(92vw,620px);background:#101525f5;padding:9px 16px;border:2px solid #8792a8;color:#ffe092}
 output.hint{position:fixed;bottom:auto;top:var(--edge);max-width:44vw}
 @media(max-width:960px){output.hint{top:calc(var(--edge) + 59px);max-width:90vw}}
@@ -50,7 +51,7 @@ h2{font-size:1.25em;font-weight:400;margin:0 28px 15px 0}
 .exit{position:absolute;right:10px;top:9px;width:36px;height:36px;font:32px monospace}
 p{margin:12px 0;line-height:1.1;color:#dbebfe}
 .row,.action{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:#141b2d;border:2px solid #475571;padding:8px 12px;margin-top:6px}
-.row img{width:42px}
+.row img{width:42px}.row.ready b{font-size:.9em;border:1px solid #437f7b;padding:4px;background:#19393f}
 .row span{flex:1}
 .row strong{display:block;font-size:.84em;color:#9fafc7;font-weight:400}
 .ready strong,.ready b,.ok{color:#69f2bd}

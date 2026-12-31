@@ -17,12 +17,14 @@ export function tool(i:number){
  for(let j=0;j<9;j++){draw(i===1?silver:'#da9449',[10+j,2+j,4,4]);draw(i===1?white:'#ffdb79',[11+j,2+j,3,1])}
  if(i===3)draw('#86492a',[11,4,2,3],[17,10,2,3])
  }else if(i===5){
- draw(dark,[16,2,6,3],[20,4,3,4],[2,16,3,4]);draw('#abbecd',[17,3,4,1],[21,4,1,3],[3,17,1,3])
+ draw(dark,[15,1,7,4],[19,3,4,6],[1,15,5,6]);draw('#abbecd',[16,2,5,2],[20,3,2,5],[2,16,2,4])
+ draw(white,[16,2,4,1],[21,5,1,2])
  }else{
  for(let j=0;j<8;j++)draw(dark,[1+j,15-j,7,7])
  for(let j=0;j<8;j++){draw(i===2?'#ec4435':'#3b92ec',[2+j,16-j,5,5]);draw('#ffffff94',[2+j,16-j,2,2])}
  draw(dark,[19,2,3,3]);draw(silver,[19,3,2,2])
- if(i===4)draw('#ffae34',[13,7,4,4])
+ if(i===4){draw('#ffae34',[13,7,4,4]);draw('#ff6a27',[19,3,2,2])}
+ else {draw(dark,[17,2,5,4]);draw(silver,[18,3,3,2]);draw('#ffae34',[10,11,3,3])}
  }
  return canvas
 }

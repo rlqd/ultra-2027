@@ -80,6 +80,24 @@ function ground(){
  }
  r(0,254,768,6,'#37615c');snow(0,253,768)
 }
+// Snow-capped dirt steps and small mineral veins break up the cutaway.
+function terrainDetails(){
+ for(const [x,y,w] of [[0,238,57],[0,224,32],[712,240,56],[738,224,30],[231,248,36],[493,250,43]] as const){
+ r(x,y,w,258-y,'#533840')
+ for(let j=0;j<w;j+=4)for(let a=y+4;a<255;a+=4)
+ r(x+j,a,3+rand(2),2+rand(3),['#795240','#5c3b36','#432d38'][rand(3)]!)
+ r(x,y,w,7,'#38635b');snow(x,y-2,w)
+ }
+ for(const [x,y,col] of [[41,315,'#33cbd6'],[93,366,'#ffb346'],[665,302,'#fd7144'],[702,339,'#5bbfb1'],[330,396,'#e59750'],[571,393,'#77c6ce']] as const){
+ for(let j=0;j<6;j++){
+ const a=x+rand(4)*9,b=y+rand(3)*9
+ r(a,b,9,9,'#49485a');r(a,b,7,2,'#646476')
+ for(let n=0;n<3;n++){
+ const dx=a+rand(7),dy=b+rand(6)
+ r(dx,dy,3,3,ink);r(dx,dy,2,2,col)
+ }}
+ }
+}
 function pipe(x:number,y:number,n:number,vertical=false,copper=true){
  c.save();c.translate(x,y);if(vertical){c.rotate(Math.PI/2);c.translate(0,-7)}
  const a=copper?'#b55630':'#54728a',b=copper?'#ffae54':'#b4e4ec'
@@ -199,6 +217,7 @@ export function landscape(){
  room(62,161,164,97,0);room(286,133,196,125,1);room(542,161,164,97,2)
  for(let x of [302,443]){beam(x,195,24,5);vent(x+4,238,16)}
  for(let x of [28,736])tree(x,264,70)
+ terrainDetails()
  for(let x of [190,568]){
  r(x,261,22,77,ink);pipe(x+1,261,76,true);pipe(x+12,261,76,true,false)
  }

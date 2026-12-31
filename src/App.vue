@@ -32,6 +32,18 @@ function restart(){run.value=newRun();selected.value=-1;close();home();persist()
 function collect(i:number){
  if(run.value.found[i])return
  run.value.found[i]=true;selected.value=-1;hover.value=-1;persist()
+ const target=document.querySelectorAll('.bar button')[i]
+ const bounds=target?.getBoundingClientRect()
+ if(bounds && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const [x,y]=loot[i]!
+ const dx=width.value/2+(x-cx.value)*scale.value-bounds.x-bounds.width/2
+ const dy=height.value/2+(y-10-cy.value)*scale.value-bounds.y-bounds.height/2
+ target?.querySelector('img')?.animate([
+ {transform:'translate('+dx+'px,'+dy+'px) scale(1.15)'},
+ {transform:'translate('+dx*.65+'px,'+(dy-45)+'px) scale(1.5)',offset:.32},
+ {transform:'none'}
+ ],{duration:450,easing:'ease-in'})
+ }
  notice(l.value.found+' • '+l.value.tools[i]);beep(870)
 }
 function inspect(i:number){
@@ -81,6 +93,7 @@ function resize(){
  width.value=innerWidth;height.value=innerHeight;if(zoom.value===1)home();else center(cx.value,cy.value)
  fx.value!.width=innerWidth;fx.value!.height=innerHeight
 }
+const showPan=ref(true)
 const pointers=new Map<number,PointerEvent>()
 let dragged=false,startX=0,startY=0
 function down(e:PointerEvent){
@@ -95,6 +108,7 @@ function move(e:PointerEvent){
  if(!prev)return
  if(Math.hypot(e.clientX-startX,e.clientY-startY)>6)dragged=true
  if(!dragged)return
+ showPan.value=false
  const other=[...pointers.values()].find(p=>p.pointerId!==e.pointerId)
  if(other){
  const dist=(a:PointerEvent)=>Math.hypot(a.clientX-other.clientX,a.clientY-other.clientY)
@@ -135,8 +149,7 @@ onMounted(()=>{
 onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventListener('keydown',key);cancelAnimationFrame(frame);clearTimeout(timer);void audio?.close()})
 </script>
 <template>
-<canvas v-show="panel==='win'" ref="fx" class="fx"/>
-<main :inert="!!panel" @pointerdown="down" @pointermove="move" @pointerup="pointers.delete($event.pointerId)" @pointercancel="pointers.delete($event.pointerId)" @wheel.prevent="magnify(Math.exp(-$event.deltaY*.0015),$event.clientX,$event.clientY)">
+<main :inert="!!panel" @pointerdown="down" @pointermove="move" @pointerup="pointers.delete($event.pointerId)" @pointercancel="pointers.delete($event.pointerId)" @lostpointercapture="pointers.delete($event.pointerId)" @wheel.prevent="magnify(Math.exp(-$event.deltaY*.0015),$event.clientX,$event.clientY)">
  <div class="world" :style="worldStyle">
  <canvas ref="surface" width="768" height="1050"/>
  <button v-for="([x,y,w,h],i) in machines" :key="i" class="hit" :aria-label="l.machines[i]" :style="{left:x-w/2+'px',top:y-h-24+'px',width:w+'px',height:h+24+'px'}" @pointerenter="hover=i" @pointerleave="hover=-1" @click="clicked($event,i)"/>
@@ -145,7 +158,7 @@ onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventL
  </template>
  </div>
 </main>
-<header :inert="!!panel">
+<header v-show="panel!=='win'" :inert="!!panel">
  <button class="progress frame" @click="panel='list'">
  <svg viewBox="0 0 20 20" width="36"><path fill="#ffbe43" fill-rule="evenodd" d="M8 0h4v3h3V1h2v2h2v2h-2v3h3v4h-3v3h2v2h-2v2h-2v-2h-3v3H8v-3H5v2H3v-2H1v-2h2v-3H0V8h3V5H1V3h2V1h2v2h3z M7 7v6h6V7z"/></svg>
  <span>{{l.title}} <b>{{done}}/5</b><small><i v-for="n in 5" :key="n" :class="{green:n<=done}"/></small></span>
@@ -158,15 +171,17 @@ onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventL
  <button class="frame" :aria-label="l.help" @click="panel='help'">?</button>
  </nav>
 </header>
+<div v-if="showPan&&!panel&&!message&&width/scale<660" class="pan">‹ {{l.pan}} ›</div>
 <div v-if="!panel" class="zoom"><button class="frame" :disabled="zoom>=3.5" :aria-label="l.zoom" @click="magnify(1.35)">+</button><button class="frame" :disabled="zoom<=1" :aria-label="l.out" @click="magnify(1/1.35)">−</button></div>
-<div v-if="panel" class="shade" :class="panel" @click.self="close">
- <section v-if="panel!=='win'" role="dialog" class="frame">
+<div v-show="panel" class="shade" :class="panel" @click.self="close">
+ <canvas v-show="panel==='win'" ref="fx" class="fx"/>
+ <section v-if="panel&&panel!=='win'" role="dialog" class="frame">
  <button class="exit" :aria-label="l.close" @click="close">×</button>
  <template v-if="panel==='machine'">
  <h2>{{l.machines[active]}}</h2>
  <p>{{faults.length?l.select:l.online}}</p>
  <button v-for="i in faults" :key="i" class="row" :class="{ready:run.found[i]}" @click="use(i)">
- <img :src="icons[i]"><span>{{l.faults[i]}}<strong>{{l.tools[i]}}</strong></span><b>{{run.found[i]?'✓':'?'}}</b>
+ <img :src="icons[i]"><span>{{l.faults[i]}}<strong>{{l.tools[i]}}</strong></span><b>{{run.found[i]?l.apply:'?'}}</b>
  </button>
  </template>
  <template v-if="panel==='list'">
@@ -181,7 +196,7 @@ onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventL
  <p>{{l.confirm}}</p><button class="action" @click="close">{{l.cancel}}</button> <button class="action" @click="restart">{{l.restart}}</button>
  </template>
  </section>
- <div v-else class="victory"><h1>ULTRA</h1><h2>{{l.win}}</h2><button class="frame action" @click="restart">{{l.again}}</button><button class="frame action" @click="close">{{l.back}}</button></div>
+ <div v-else-if="panel==='win'" class="victory"><h1>ULTRA</h1><h2>{{l.win}}</h2><button class="frame action" @click="restart">{{l.again}}</button><button class="frame action" @click="close">{{l.back}}</button></div>
 </div>
 
 <footer v-if="!panel||panel==='machine'">
