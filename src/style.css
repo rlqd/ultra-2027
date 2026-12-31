@@ -35,6 +35,7 @@ main,
   touch-action: none;
 }
 main {
+  overflow: clip;
   cursor: grab;
 }
 main:active {
@@ -445,6 +446,21 @@ h1,
     pointer-events: none;
     font-size: 16px;
     padding: 4px;
+  }
+}
+@media (max-width: 740px) and (min-height: 511px), (max-width: 440px) {
+  .zoom {
+    flex-direction: row;
+    top: calc(var(--edge) + var(--btn) + 6px);
+    bottom: auto;
+  }
+  output.hint {
+    top: calc(var(--edge) + var(--btn) + 12px);
+    left: var(--edge);
+    transform: none;
+    max-width: calc(100vw - 2 * var(--btn) - 3 * var(--edge) - 4px);
+    padding: 5px 8px;
+    font-size: 0.9em;
   }
 }
 @media (max-width: 365px) {

@@ -10,7 +10,7 @@ export const loot = [
   [281, 354],
   [455, 238],
   [681, 254],
-  [504, 354],
+  [491, 354],
   [315, 195],
 ] as const
 export const chests = [0, 2, 4]

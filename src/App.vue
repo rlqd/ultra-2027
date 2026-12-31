@@ -104,6 +104,7 @@ function inspect(i: number) {
 }
 function use(i: number) {
   if (!run.value.found[i]) {
+    selected.value = -1
     if (panel.value === 'machine') close()
     const [x, y] = loot[i]!
     center(x, y - 10)
@@ -174,7 +175,7 @@ function magnify(f: number, x = width.value / 2, y = height.value / 2) {
 function resize() {
   width.value = innerWidth
   height.value = innerHeight
-  if (zoom.value === 1) home()
+  if (zoom.value === 1 && cx.value === 384) home()
   else center(cx.value, cy.value)
   fx.value!.width = innerWidth
   fx.value!.height = innerHeight
@@ -215,20 +216,40 @@ function move(e: PointerEvent) {
     )
   pointers.set(e.pointerId, e)
 }
+// A browser may suppress the compatibility click just after a swipe.
+function endTap(e: PointerEvent, i: number) {
+  if (
+    e.pointerType === 'touch' &&
+    pointers.has(e.pointerId) &&
+    !dragged &&
+    Math.hypot(e.clientX - startX, e.clientY - startY) <= 6
+  )
+    activate(i)
+}
 function clicked(e: MouseEvent, i: number) {
-  if (dragged && e.detail) return
+  if ((e as PointerEvent).pointerType === 'touch' || (dragged && e.detail)) return
+  activate(i)
+}
+function activate(i: number) {
   if (i >= 5) {
     collect(i - 5)
     return
   }
   const held = selected.value
   inspect(i)
-  if (held !== -1 && faults.value.includes(held)) use(held)
+  if (held !== -1 && faults.value.length) use(held)
+}
+// Keep keyboard navigation in the same coordinate system as touch and mouse panning.
+function reveal(e: FocusEvent, x: number, y: number) {
+  if (!(e.target as HTMLElement).matches(':focus-visible')) return
+  center(x, y)
+  showPan.value = false
 }
 function key(e: KeyboardEvent) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
   if (e.key === 'Escape') close()
   if (panel.value && panel.value !== 'machine') return
-  if (/^[1-6]$/.test(e.key)) use(Number(e.key) - 1)
+  if (!e.repeat && /^[1-6]$/.test(e.key)) use(Number(e.key) - 1)
   if (panel.value) return
   if (e.key === '+' || e.key === '=') magnify(1.25)
   if (e.key === '-') magnify(0.8)
@@ -276,6 +297,7 @@ onUnmounted(() => {
 <template>
   <main
     :inert="!!panel"
+    @touchstart.prevent
     @pointerdown="down"
     @pointermove="move"
     @pointerup="pointers.delete($event.pointerId)"
@@ -296,8 +318,10 @@ onUnmounted(() => {
           width: w + 'px',
           height: h + 24 + 'px',
         }"
+        @focus="reveal($event, x, y - h / 2)"
         @pointerenter="hover = i"
         @pointerleave="hover = -1"
+        @pointerup="endTap($event, i)"
         @click="clicked($event, i)"
       />
       <template v-for="([x, y], i) in loot" :key="i">
@@ -306,8 +330,10 @@ onUnmounted(() => {
           class="hit"
           :aria-label="chests.includes(i) ? l.chest : l.tools[i]"
           :style="{ left: x - 17 + 'px', top: y - 29 + 'px', width: '34px', height: '36px' }"
+          @focus="reveal($event, x, y - 10)"
           @pointerenter="hover = i + 5"
           @pointerleave="hover = -1"
+          @pointerup="endTap($event, i + 5)"
           @click="clicked($event, i + 5)"
         />
       </template>
