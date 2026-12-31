@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
+import Hatch from './Hatch.vue'
 import { machines, loot, chests, landscape } from './art'
 import { animate, fireworks, sprites } from './effects'
 import { read, save, resume, newRun, en, ru } from './game'
@@ -100,31 +101,43 @@ function inspect(i: number) {
   close()
   active.value = i
   panel.value = 'machine'
-  selected.value = -1
   beep(320)
 }
-function use(i: number) {
+function choose(i: number) {
   if (!run.value.found[i]) {
     selected.value = -1
-    if (panel.value === 'machine') close()
+    if (panel.value === 'machine') {
+      notice(l.value.unavailable)
+      return
+    }
     const [x, y] = loot[i]!
     center(x, y - 10)
     notice(l.value.tools[i] + ' • ' + l.value.hints[i])
     return
   }
-  if (panel.value !== 'machine' || !faults.value.length) {
-    selected.value = selected.value === i ? -1 : i
-    notice(selected.value === -1 ? '' : l.value.tools[i]!)
-    beep()
-    return
-  }
-  selected.value = -1
+  selected.value = selected.value === i ? -1 : i
+  message.value = ''
+  if (!panel.value && selected.value !== -1) notice(l.value.tools[i]!)
+  beep()
+}
+function repair(i: number) {
+  if (panel.value !== 'machine') return
   const j = faults.value.indexOf(i)
   if (j < 0) {
+    notice(l.value.intact)
+    return
+  }
+  if (selected.value < 0) {
+    notice(l.value.select)
+    beep(160)
+    return
+  }
+  if (selected.value !== i) {
     notice(l.value.wrong)
     beep(130)
     return
   }
+  selected.value = -1
   faults.value.splice(j, 1)
   if (!faults.value.length) onlineSince[active.value] = performance.now() / 1000
   persist()
@@ -135,7 +148,7 @@ function use(i: number) {
   } else if (!faults.value.length) {
     close()
     notice(l.value.online + ' • ' + l.value.machines[active.value])
-  } else notice(l.value.fixed + ' • ' + l.value.faults[i])
+  } else notice(l.value.fixed + ' • ' + l.value.parts[i])
 }
 const surface = ref<HTMLCanvasElement>(),
   fx = ref<HTMLCanvasElement>()
@@ -237,9 +250,7 @@ function activate(i: number) {
     collect(i - 5)
     return
   }
-  const held = selected.value
   inspect(i)
-  if (held !== -1 && faults.value.length) use(held)
 }
 // Keep keyboard navigation in the same coordinate system as touch and mouse panning.
 function reveal(e: FocusEvent, x: number, y: number) {
@@ -251,7 +262,7 @@ function key(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey) return
   if (e.key === 'Escape') close()
   if (panel.value && panel.value !== 'machine') return
-  if (!e.repeat && /^[1-6]$/.test(e.key)) use(Number(e.key) - 1)
+  if (!e.repeat && /^[1-6]$/.test(e.key)) choose(Number(e.key) - 1)
   if (panel.value) return
   if (e.key === '+' || e.key === '=') magnify(1.25)
   if (e.key === '-') magnify(0.8)
@@ -388,18 +399,28 @@ onUnmounted(() => {
       <button class="exit" :aria-label="l.close" @click="close">×</button>
       <template v-if="panel === 'machine'">
         <h2>{{ l.machines[active] }}</h2>
-        <p>{{ faults.length ? l.select : l.online }}</p>
-        <button
-          v-for="i in faults"
-          :key="i"
-          class="row"
-          :class="{ ready: run.found[i] }"
-          @click="use(i)"
-        >
-          <img :src="icons[i]" /><span
-            >{{ l.faults[i] }}<strong>{{ l.tools[i] }}</strong></span
-          ><b>{{ run.found[i] ? l.apply : '?' }}</b>
-        </button>
+        <div class="console" role="status">
+          <div class="report" v-for="i in faults" :key="i">
+            <svg aria-hidden="true" viewBox="0 0 16 14">
+              <path fill="#ffb049" d="M7 0h2v2h1v2h1v2h1v2h1v2h1v2h1v2H1v-2h1v-2h1V8h1V6h1V4h1V2h1z" />
+              <path fill="#321425" d="M7 4h2v5H7zm0 6h2v2H7z" />
+            </svg>
+            {{ l.faults[i] }}
+          </div>
+          <div v-if="!faults.length" class="ok">✓ {{ l.online }}</div>
+        </div>
+        <div class="hinges">{{ l.hatch }}</div>
+        <Hatch
+          :machine="active"
+          :faults="faults"
+          :names="l.parts"
+          :reports="l.faults"
+          :label="l.hatch"
+          @repair="repair"
+        />
+        <div class="feedback" aria-live="polite">
+          {{ message || (faults.length ? (selected < 0 ? l.select : l.target) : '') }}
+        </div>
       </template>
       <template v-if="panel === 'list'">
         <h2>{{ l.title }} {{ done }}/5</h2>
@@ -433,7 +454,7 @@ onUnmounted(() => {
   </div>
 
   <footer v-if="!panel || panel === 'machine'">
-    <output v-if="message" :class="{ hint: !panel }">{{ message }}</output>
+    <output v-if="message && !panel" class="hint">{{ message }}</output>
     <div class="bar frame" :aria-label="l.toolsLabel">
       <button
         v-for="(name, i) in l.tools"
@@ -441,7 +462,8 @@ onUnmounted(() => {
         :aria-label="name"
         :title="name"
         :class="{ empty: !run.found[i], chosen: selected === i }"
-        @click="use(i)"
+        :aria-pressed="selected === i"
+        @click="choose(i)"
       >
         <img :src="icons[i]" /><sub>{{ i + 1 }}</sub>
       </button>

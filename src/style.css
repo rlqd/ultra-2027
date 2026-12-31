@@ -264,9 +264,6 @@ output.hint {
   padding: 14px;
   z-index: 2;
 }
-.machine {
-  padding-bottom: calc(var(--slot) + var(--edge) + 67px);
-}
 section {
   position: relative;
   padding: 26px;
@@ -306,26 +303,6 @@ p {
   padding: 8px 12px;
   margin-top: 6px;
 }
-.row img {
-  width: 42px;
-}
-.row.ready b {
-  font-size: 0.9em;
-  border: 1px solid #437f7b;
-  padding: 4px;
-  background: #19393f;
-}
-.row span {
-  flex: 1;
-}
-.row strong {
-  display: block;
-  font-size: 0.84em;
-  color: #9fafc7;
-  font-weight: 400;
-}
-.ready strong,
-.ready b,
 .ok {
   color: #69f2bd;
 }
@@ -423,15 +400,9 @@ h1,
   .zoom {
     bottom: 7px;
   }
-  .machine {
-    padding-bottom: 66px;
-  }
   .row {
     padding: 4px 8px;
     font-size: 0.9em;
-  }
-  .row img {
-    width: 31px;
   }
   h2,
   p {
@@ -473,5 +444,155 @@ h1,
   body {
     --btn: 36px;
     --edge: 6px;
+  }
+}
+.machine {
+  padding-bottom: calc(var(--slot) + var(--edge) + 30px);
+}
+.machine section {
+  width: min(570px, 94vw);
+  padding: 18px 22px 12px;
+}
+.machine h2 {
+  margin: 0 32px 12px 0;
+}
+.console {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: calc(3.45em + 22px);
+  line-height: 1.15;
+  background: repeating-linear-gradient(0deg, #0c1420 0 2px, #101c2a 2px 4px);
+  color: #ffbc70;
+  padding: 7px 14px;
+  border: 3px solid #090f1c;
+  box-shadow:
+    0 2px #566980,
+    inset 0 3px 7px #0008;
+}
+.report {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.report svg {
+  width: 0.86em;
+}
+.hinges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 7px 0;
+  color: #c2d1e0;
+  font-size: 0.85em;
+}
+.hinges:before,
+.hinges:after {
+  content: '';
+  width: 16%;
+  height: 10px;
+  margin: 0 7%;
+  background: linear-gradient(#b0bfd4 20%, #697d90 20% 70%, #364458 70%);
+  border: 2px solid #101625;
+  box-shadow: 0 2px #101625;
+}
+.feedback {
+  min-height: 1.2em;
+  text-align: center;
+  margin-top: 9px;
+  font-size: 0.92em;
+  color: #ffdd91;
+}
+@media (max-width: 600px) {
+  .machine section {
+    padding: 14px 12px 10px;
+  }
+  .machine h2 {
+    font-size: 1.07em;
+  }
+  .hinges:before,
+  .hinges:after {
+    margin: 0 3%;
+  }
+  .console {
+    padding-inline: 9px;
+  }
+  .feedback {
+    min-height: 2.25em;
+  }
+}
+@media (min-height: 511px) and (max-height: 680px) {
+  .machine .hatch {
+    max-width: calc((100dvh - 320px) * 1.8);
+    margin: auto;
+  }
+}
+@media (max-height: 680px) {
+  .machine section {
+    width: min(94vw, 460px);
+    padding: 12px 14px 9px;
+    font-size: 21px;
+  }
+  html:lang(ru) .machine section {
+    font-size: 15px;
+  }
+  .machine h2 {
+    font-size: 1.05em;
+    margin-bottom: 7px;
+  }
+  .console {
+    min-height: calc(3.45em + 16px);
+    padding-block: 3px;
+  }
+  .feedback {
+    margin-top: 5px;
+    min-height: 1.15em;
+  }
+  .hinges {
+    margin: 4px 0;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .machine {
+    padding: 5px 8px 64px;
+  }
+  .machine section {
+    width: min(96vw, 520px);
+    padding: 5px 10px;
+  }
+  .machine h2 {
+    margin: 0 32px 4px 0;
+  }
+  .machine .exit {
+    top: 0;
+    right: 4px;
+  }
+  .machine .hatch {
+    max-width: calc((100dvh - 186px) * 1.8);
+    margin: 4px auto 0;
+  }
+  .console {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    min-height: 46px;
+    font-size: 0.84em;
+    padding: 2px 4px;
+    gap: 8px;
+  }
+  .report {
+    gap: 5px;
+    flex: 1;
+    line-height: 1.02;
+  }
+  .report svg {
+    flex: none;
+  }
+  .feedback {
+    font-size: 0.86em;
+    margin-top: 3px;
+  }
+  .hinges {
+    display: none;
   }
 }

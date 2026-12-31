@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { en } from '../src/game'
 import { loot, machines } from '../src/art'
 
 test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
@@ -62,10 +63,12 @@ test('finish on a phone by dragging between factories and tapping the artwork wi
     const [x, y, , h] = machines[i]!
     await visit(x, y - h - 10)
     await expect(page.locator('.machine')).toBeVisible()
-    const rows = page.locator('.row.ready')
-    const count = await rows.count()
-    expect(count).toBeGreaterThan(0)
-    for (let j = 0; j < count; j++) await rows.first().tap()
+    const reports = (await page.locator('.report').allTextContents()).map((s) => s.trim())
+    expect(reports.length).toBeGreaterThan(0)
+    for (const report of reports) {
+      await page.locator('.bar button').nth(en.faults.indexOf(report)).tap()
+      await page.getByRole('button', { name: report, exact: true }).tap()
+    }
   }
   await expect(page.locator('h1')).toHaveText('ULTRA')
   await expect(page.locator('.fx')).toBeVisible()

@@ -8,7 +8,7 @@ Open dist/index.html after building, or use the development server. Progress, so
 
 - Drag to pan. Use pinch, the wheel, or the zoom buttons to inspect details.
 - Open chests and pick up loose tools. Select an empty slot for a hint.
-- Select a machine marked with ! and use a tool from the toolbar or its fault list. You can also select a tool first. Each red bar on a controller represents one remaining fault. Green lights mean the machine is running.
+- Open a machine marked with ! and read the console. Find the damaged component inside the open maintenance hatch, select a collected tool, then click or tap that component. Each controller bar represents one remaining fault. Green lights mean the machine is running.
 - Open the gear panel to check the machines. The help panel lets you restart.
 - Keyboard controls include arrow keys to pan, + and − to zoom, 1–6 for tools, and Escape to close a panel.
 
