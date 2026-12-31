@@ -1,5 +1,21 @@
-# Vue 3 + TypeScript + Vite
+﻿# ULTRA 2027
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Find six tools and get five machines running in a snowy factory town. Each new game gives every machine one to three faults and requires all six tools. The maintenance system draws on the [GTNH multiblock guide](https://wiki.gtnewhorizons.com/wiki/Multiblock_Machines#Maintenance_Hatch). Canvas draws the original artwork at runtime.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Playing
+
+Open dist/index.html after building, or use the development server. Progress, sound and language preferences are stored locally when browser storage is available. English and Russian are selected automatically. Use the language button to switch.
+
+- Drag to pan. Use pinch, the wheel, or the zoom buttons to inspect details.
+- Open chests and pick up loose tools. Select an empty slot for a hint.
+- Select a machine marked with ! and use a tool from the toolbar or its fault list. You can also select a tool first.
+- Open the gear panel to check the machines. The help panel lets you restart.
+- Keyboard controls include arrow keys to pan, + and − to zoom, 1–6 for tools, and Escape to close a panel.
+
+## Development
+
+Use Node.js 22.12+ and npm. Run `npm ci` and `npm run dev`. Run `npm run build` to type-check and generate a standalone HTML file with embedded fonts, scripts and styles.
+
+Install the test browsers with `npx playwright install`. Run `npm test` for Chromium or `npm test -- --browser=all` for Chromium, Firefox and WebKit. The multi-touch gesture test uses the Chromium debugging protocol.
+
+To run the tests against the standalone file with networking disabled, set ULTRA_OFFLINE=1 after building and run the same Playwright commands.
