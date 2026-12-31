@@ -117,29 +117,121 @@ function sky() {
   }
   for (let x = 0; x < 790; x += 6 + rand(7)) tree(x, 258, 34 + rand(54), true)
 }
+const rockSize = 16
+const minerals = {
+  copper: ['#20534d', '#4aa58b', '#95cfac', '#b66136', '#f3954a'],
+  gold: ['#71452e', '#c08a36', '#ffce5c', '#d09d39', '#ffe897'],
+  iron: ['#64453e', '#aa7460', '#d8a183', '#b68169', '#e8b49a'],
+  turquoise: ['#215168', '#328aaa', '#72d9e4', '#47bcc8', '#9feff1'],
+  red: ['#672532', '#b53d33', '#fc7755', '#ce4435', '#ff9774'],
+} as const
+type Ore = keyof typeof minerals
+// Facets: x, y, width, height, secondary mineral. Each mask is reused whole.
+const flecks = [
+  [2, 2, 3, 2, false],
+  [9, 1, 4, 2, true],
+  [7, 3, 3, 2, true],
+  [12, 6, 2, 3, false],
+  [4, 7, 4, 3, false],
+  [2, 9, 2, 2, false],
+  [9, 11, 4, 2, true],
+  [7, 13, 3, 2, true],
+  [2, 13, 2, 1, false],
+] as const
+const seams = [
+  [2, 2, 2, 1, true],
+  [8, 2, 3, 1, false],
+  [6, 3, 3, 2, false],
+  [4, 5, 3, 2, false],
+  [11, 5, 3, 2, true],
+  [9, 7, 3, 2, true],
+  [7, 9, 3, 2, true],
+  [5, 11, 3, 2, true],
+  [2, 13, 2, 1, false],
+  [12, 12, 2, 2, false],
+] as const
+const nuggets = [
+  [2, 3, 4, 3, true],
+  [5, 2, 2, 2, true],
+  [10, 2, 3, 2, false],
+  [11, 4, 3, 2, false],
+  [7, 7, 3, 2, false],
+  [2, 10, 3, 2, false],
+  [4, 12, 2, 2, false],
+  [10, 11, 4, 3, true],
+] as const
+// Draw one repeatable stone face per mineral, with its inclusions confined to the tile.
+function rock(x: number, y: number, ore?: Ore) {
+  r(x, y, 16, 16, ore ? '#514f60' : '#343244')
+  const tones = ore ? ['#464556', '#605d69', '#414152'] : ['#2c2a3b', '#3c394a', '#292838']
+  for (const [a, b, w, h, tone] of [
+    [0, 0, 7, 2, 1],
+    [10, 1, 6, 2, 0],
+    [3, 3, 5, 2, 0],
+    [0, 5, 4, 2, 2],
+    [8, 4, 6, 1, 1],
+    [6, 7, 9, 2, 0],
+    [1, 9, 7, 2, 1],
+    [11, 10, 5, 2, 2],
+    [0, 12, 5, 2, 0],
+    [5, 13, 7, 2, 2],
+    [9, 12, 4, 1, 1],
+    [13, 14, 3, 2, 1],
+    [1, 15, 3, 1, 2],
+  ] as const)
+    r(x + a, y + b, w, h, tones[tone]!)
+  if (!ore) {
+    const tone = (x * 31 + y * 19 + x * y) % 13
+    if (tone < 4) r(x, y, 16, 16, '#13102524')
+    else if (tone > 10) r(x, y, 16, 16, '#aa8e9e0c')
+    return
+  }
+  const [dark, base, glint, accent, bright] = minerals[ore]
+  // Every block of a vein uses the same facets, including the oxidised copper spots.
+  const pattern = { copper: flecks, gold: nuggets, iron: flecks, turquoise: seams, red: nuggets }[ore]
+  for (const [a, b, w, h, alt] of pattern) {
+    r(x + a, y + b, w, h + 1, dark)
+    r(x + a, y + b, w, h, alt ? accent : base)
+    r(x + a, y + b, w - 1, 1, alt ? bright : glint)
+  }
+}
 function ground() {
   r(0, 258, 768, 600, '#1e1c30')
-  for (let y = 258; y < 650; y += 12)
-    for (let x = 0; x < 768; x += 12) {
-      const top = y < 275 + rand(17)
-      r(
-        x,
-        y,
-        12,
-        12,
-        top
-          ? ['#644341', '#533844', '#704946'][rand(3)]!
-          : ['#343144', '#2b293e', '#252438', '#393548'][rand(4)]!,
-      )
-      for (let i = 0; i < 8; i++)
-        r(x + rand(10), y + rand(10), rand(4) + 1, 2, rand(2) ? '#100f214d' : '#dda28620')
-      if (!top && rand(17) === 1)
-        for (let i = 0; i < 6; i++) r(x + rand(10), y + rand(10), 3, 2, x % 36 ? '#b36c48' : '#4d9bab')
+  const veins: [number, number, Ore, string[]][] = [
+    [1, 1, 'turquoise', ['..##', '###.', '.#..']],
+    [5, 5, 'gold', ['.##..', '####.', '...##']],
+    [12, 7, 'iron', ['.##', '##.']],
+    [32, 6, 'copper', ['..###', '###..']],
+    [40, 0, 'copper', ['.##..', '####.', '..###']],
+    [41, 4, 'red', ['..##', '###.']],
+    [20, 9, 'gold', ['..###', '###..']],
+    [35, 9, 'turquoise', ['##..', '.###']],
+  ]
+  for (let y = 258; y < 650; y += rockSize)
+    for (let x = 0; x < 768; x += rockSize) {
+      if (y >= 290) {
+        rock(x, y)
+        continue
+      }
+      const soil = y === 258 || rand(4) !== 0
+      if (!soil) {
+        rock(x, y)
+        continue
+      }
+      r(x, y, 16, 16, ['#644341', '#533844', '#704946'][rand(3)]!)
+      for (let i = 0; i < 16; i++)
+        r(x + rand(13), y + rand(15), rand(4) + 1, 2, rand(2) ? '#100f214d' : '#dda28620')
     }
+  for (const [column, row, ore, shape] of veins)
+    shape.forEach((strip, j) =>
+      [...strip].forEach((tile, i) => {
+        if (tile === '#') rock((column + i) * rockSize, 290 + (row + j) * rockSize, ore)
+      }),
+    )
   r(0, 254, 768, 6, '#37615c')
   snow(0, 253, 768)
 }
-// Snow-capped dirt steps and small mineral veins break up the cutaway.
+// Snow-capped dirt steps break up the cutaway.
 function terrainDetails() {
   for (const [x, y, w] of [
     [0, 238, 57],
@@ -155,27 +247,6 @@ function terrainDetails() {
         r(x + j, a, 3 + rand(2), 2 + rand(3), ['#795240', '#5c3b36', '#432d38'][rand(3)]!)
     r(x, y, w, 7, '#38635b')
     snow(x, y - 2, w)
-  }
-  for (const [x, y, col] of [
-    [41, 315, '#33cbd6'],
-    [93, 366, '#ffb346'],
-    [665, 302, '#fd7144'],
-    [702, 339, '#5bbfb1'],
-    [330, 396, '#e59750'],
-    [571, 393, '#77c6ce'],
-  ] as const) {
-    for (let j = 0; j < 6; j++) {
-      const a = x + rand(4) * 9,
-        b = y + rand(3) * 9
-      r(a, b, 9, 9, '#49485a')
-      r(a, b, 7, 2, '#646476')
-      for (let n = 0; n < 3; n++) {
-        const dx = a + rand(7),
-          dy = b + rand(6)
-        r(dx, dy, 3, 3, ink)
-        r(dx, dy, 2, 2, col)
-      }
-    }
   }
 }
 function pipe(x: number, y: number, n: number, vertical = false, copper = true) {

@@ -124,48 +124,58 @@ export function drawHatch(c: CanvasRenderingContext2D, machine: number, faults: 
     c.save()
     c.translate(x, y)
     if (id === 0) {
-      // Copper elbows feed a union. The loose half drops out of alignment.
+      // The two pipe runs share a dark gasket. A loose flange exposes the seam.
+      const copper = [
+        ink,
+        '#cd712f',
+        '#ffcb77',
+        '#ffedac',
+        '#ffc15a',
+        '#eb8539',
+        '#db692b',
+        '#ba4b22',
+        '#893619',
+        '#572331',
+        ink,
+      ]
+      r(-24, -11, 48, 11, ink)
+      for (let j = 0; j < copper.length; j++) r(-23, -11 + j, 46, 1, copper[j]!)
       for (const side of [-1, 1]) {
         c.save()
         c.scale(side, 1)
-        c.translate(0, side === 1 && bad ? 3 : -4)
-        const offset = bad ? 4 : 0
-        const bend = side === 1 ? 1 : -1
-        c.scale(1, bend)
-        for (let j = 0; j < 12; j++) {
-          const shade = [
-            ink,
-            '#ffbb65',
-            '#ffda96',
-            '#ffaa48',
-            '#e58230',
-            '#e58230',
-            '#c9632a',
-            '#b14b23',
-            '#853619',
-            '#592921',
-            '#592921',
-            ink,
-          ][j]!
-          r(offset, j - 6, 21 - offset, 1, shade)
-          r(20 - j, -3, 1, 15, shade)
-        }
-        for (let j = 0; j < 4; j++) r(17 + j, -6 + j, 5 - j, 1, ink)
-        r(15, -5, 2, 4, '#ffce81')
-        metal(7, 9, 16, 6, '#a0552c', '#ffcd77', '#603328')
-        metal(offset, -9, 6, 18, '#889eb1', '#dbedfe', '#3c485f')
-        r(offset + 2, -4, 2, 9, '#c0d5db')
+        // Wide collars on the supply lines, with a recessed steel union in the middle.
+        metal(19, -13, 5, 15, '#b9642d', '#ffdb87', '#622d23')
+        r(21, -9, 1, 5, '#faad52')
+        const offset = bad ? 3 : 0
+        metal(offset, -15, 9, 19, '#6e839a', '#d8eeff', '#283444')
+        r(offset + 2, -12, 5, 3, '#aec6d5')
+        r(offset + 2, -9, 5, 2, '#effaff')
+        r(offset + 2, -2, 5, 2, '#425067')
+        bolt(offset + 5, -13)
+        bolt(offset + 5, 1)
         c.restore()
       }
       if (bad) {
-        r(-4, -9, 8, 17, ink)
-        r(-5, -4, 6, 3, '#46e9ff')
-        r(-2, -3, 3, 10, '#009be1')
-        r(-2, -3, 1, 9, '#b3ffff')
-        const y = 6 + Math.floor(6 * ((t * 1.55) % 1))
-        for (let j = 0; j < 4; j++) r(-1 - j, y + j, 1 + 2 * j, 5, '#119bf1')
-        r(-3, y + 3, 5, 4, '#38dcff')
-        r(-3, y + 3, 2, 2, '#edffff')
+        r(-3, -12, 6, 13, ink)
+        r(-3, -10, 6, 2, '#708597')
+        r(-2, -9, 4, 8, '#293b50')
+        r(-2, -4, 4, 4, '#168ac2')
+        r(-1, -3, 2, 5, '#82eeff')
+        // The neck stretches, pinches off, then the round bead accelerates down.
+        const phase = (t * 1.25) % 1
+        const fall = Math.max(0, (phase - 0.52) / 0.48)
+        const tip = 1 + Math.round(phase * 2 + fall * fall * 4)
+        if (!fall) r(0, 0, 1, tip + 1, '#bcfaff')
+        const widths = [0, 0, 1, 1, 2, 3, 4, 4, 4, 4, 3, 2]
+        for (let j = 0; j < widths.length; j++) {
+          const w = widths[j]!
+          r(-w - 1, tip + j, 2 * w + 3, 2, '#052440')
+          r(-w, tip + j, 2 * w + 1, 1, j < 5 ? '#79eeff' : j < 9 ? '#13bdfb' : '#2678ea')
+          if (w > 1) r(w, tip + j, 1, 1, '#5de4ff')
+        }
+        r(-2, tip + 6, 2, 3, '#efffff')
+        r(-1, tip + 5, 1, 1, '#fff')
+        r(-1, tip + 10, 3, 1, '#79eaff')
       }
     } else if (id === 1) {
       // Riveted sheet metal folds inward at the impact. The edge bands bend with it.
