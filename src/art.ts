@@ -276,6 +276,33 @@ function vent(x: number, y: number, w: number) {
   box(x, y, w, w)
   for (let j = 4; j < w - 3; j += 3) r(x + 3, y + j, w - 6, 2, ink)
 }
+// A casing row with a vent, recessed controller and a bolted maintenance port.
+function controller(x: number, b: number, w: number, i: number) {
+  const y = b - 17,
+    cx = x + w / 2
+  const accent = ['#f8a246', '#5cdffe', '#53e5b4', '#f3bd4d', '#cea2ff'][i]!
+  for (let j = 0; j < w - 1; j += 16) {
+    const size = Math.min(w - j, 16)
+    box(x + j, y, size, 16, '#778b9a', '#ccd4d5', '#374452')
+    if (size >= 12) {
+      r(x + j + 3, y + 3, size - 6, 10, '#556274')
+      r(x + j + 3, y + 5, size - 6, 1, accent)
+      r(x + j + 4, y + 9, 3, 3, ink)
+    }
+  }
+  vent(x, y, 16)
+  const a = x + w - 16
+  box(a, y, 16, 16, '#a4acb4', '#e3ece5')
+  box(a + 3, y + 3, 10, 10, '#313749', '#646a77')
+  for (const dx of [2, 12]) for (const dy of [2, 12]) r(a + dx, y + dy, 2, 2, ink)
+  r(a + 6, y + 5, 4, 6, accent)
+  r(a + 5, y + 6, 6, 4, accent)
+  r(a + 7, y + 6, 2, 4, '#41333a')
+  box(cx - 14, y - 1, 28, 19, '#818fa3', '#e1edf0')
+  r(cx - 11, y + 2, 22, 12, ink)
+  r(cx - 9, y + 3, 13, 9, '#2b3542')
+  for (let j = 0; j < 3; j++) r(cx + 5 + j * 2, y + 9, 1, 3, accent)
+}
 function machine(i: number) {
   const [cx, b, w, h] = machines[i]!,
     x = cx - w / 2,
@@ -330,9 +357,7 @@ function machine(i: number) {
     for (let j = 0; j < 3; j++) for (let n = 0; n < 4; n++) r(a + 2 + j * 4 + n, y + 5 - n, 2, 1, ink)
   }
   beam(x - 2, b - 7, w + 4, 7)
-  for (let a of [x + 1, x + w - 17]) vent(a, b - 17, 16)
-  box(cx - 13, b - 17, 26, 17)
-  r(cx - 10, b - 14, 20, 10, ink)
+  controller(x, b, w, i)
 }
 function sign() {
   const letters = [
@@ -395,6 +420,23 @@ export function landscape() {
   room(62, 161, 164, 97, 0)
   room(286, 133, 196, 125, 1)
   room(542, 161, 164, 97, 2)
+  // Junction boxes and suspended transmission cables between the three workshops.
+  for (const start of [216, 474]) {
+    const end = start === 216 ? 290 : 546
+    for (let x = start; x <= end; x++) {
+      const u = (x - start) / (end - start)
+      const y = Math.round(154 + Math.sin(Math.PI * u) * 14)
+      r(x, y, 1, 3, ink)
+      r(x, y + 1, 1, 1, '#635860')
+      r(x, y + 7, 1, 2, ink)
+      if ((x - start) % 18 === 9) box(x - 2, y - 1, 4, 6, '#8c532f', '#f7bb63')
+    }
+    for (const x of [start, end]) {
+      box(x - 3, 148, 7, 21)
+      for (let j = 0; j < 2; j++) box(x - 5, 152 + j * 7, 11, 5, '#895131', '#f8ad5a')
+      snow(x - 4, 146, 9)
+    }
+  }
   for (let x of [302, 443]) {
     beam(x, 195, 24, 5)
     vent(x + 4, 238, 16)

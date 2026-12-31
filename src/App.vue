@@ -15,6 +15,7 @@ const run = ref(resume()),
   sound = ref(read('sound') !== 'off')
 const done = computed(() => run.value.faults.filter((a) => !a.length).length)
 const panel = ref<'' | 'help' | 'machine' | 'reset' | 'win' | 'list'>(done.value === 5 ? 'win' : '')
+const onlineSince = machines.map(() => -Infinity)
 const active = ref(0),
   selected = ref(-1),
   hover = ref(-1),
@@ -125,6 +126,7 @@ function use(i: number) {
     return
   }
   faults.value.splice(j, 1)
+  if (!faults.value.length) onlineSince[active.value] = performance.now() / 1000
   persist()
   beep(faults.value.length ? 640 : 1060)
   if (done.value === 5) {
@@ -275,7 +277,7 @@ onMounted(() => {
     c.drawImage(bg, 0, 0)
     c.save()
     c.translate(0, 400)
-    animate(c, ms / 1000, run.value.found, run.value.faults, hover.value)
+    animate(c, ms / 1000, run.value.found, run.value.faults, hover.value, onlineSince)
     c.restore()
     if (panel.value === 'win') {
       f.clearRect(0, 0, width.value, height.value)

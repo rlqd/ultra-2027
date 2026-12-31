@@ -58,6 +58,7 @@ export function animate(
   found: boolean[],
   faults: number[][],
   hover: number,
+  onlineSince: number[],
 ) {
   function r(x: number, y: number, w: number, h: number, col: string) {
     c.fillStyle = col
@@ -121,6 +122,32 @@ export function animate(
         r(x - 12 + j * 4, b - 20 - f * 10, 2, 3, '#ffeb60')
       }
     if (!down) {
+      // A running machine powers its cabinet lights and sends a pulse down the bus.
+      const age = t - onlineSince[i]!
+      if (age < 1.2) {
+        c.globalAlpha = Math.max(0, 1 - age / 1.2)
+        for (let j = 0; j < 20; j++) {
+          const a = j * 2.4,
+            speed = 17 + (j % 4) * 9
+          const sx = x + Math.cos(a) * (w / 2 + age * speed)
+          const sy = b - h / 2 + Math.sin(a) * (h / 2 + age * speed) - age * 22 + age * age * 30
+          r(sx, sy, 2, 2, j % 2 ? '#72ffca' : '#fff6ac')
+        }
+        c.globalAlpha = 1
+      }
+      if (i === 4)
+        for (let n = 0; n < 6; n++) {
+          const y = b - h + 6 + ((Math.floor(t * 18) + n * 4) % 20)
+          r(x - 22 + n * 8, y, 3, 4, '#eafaff')
+        }
+      if (i === 0) {
+        for (let j = 0; j < 3; j++) r(x - 23, b - h + 9 + j * 11, 46, 2, '#ffef8c')
+      }
+      for (const side of [-1, 1]) {
+        const start = x + side * (w / 2 - 4)
+        r(start - 2, b - h + 2, 5, 3, '#163834')
+        r(start - 1, b - h + 2, 3, 2, '#65ffb4')
+      }
       for (let j = 0; j < 6; j++)
         r(x - 13 + j * 5, b - 3, 3, 2, Math.floor(t * 7) % 6 === j ? 'white' : '#25e597')
     }
@@ -129,7 +156,8 @@ export function animate(
       c.lineWidth = 1
       c.strokeRect(x - w / 2 - 2, b - h - 2, w + 4, h + 3)
     }
-    r(x - 8, b - 12, 11, 6, down ? '#e73838' : '#3bee9f')
+    r(x - 8, b - 12, 11, 6, down ? '#7f2633' : '#3bee9f')
+    if (down) for (let j = 0; j < faults[i]!.length; j++) r(x - 7 + 4 * j, b - 11, 2, 4, '#ff675b')
     r(x + 5, b - 12, 3, 3, '#ffe589')
     const y = b - h - 10 + Math.round(Math.sin(t * 2 + i))
     if (!down) {
@@ -148,7 +176,18 @@ export function animate(
     r(x - 2, y + 4, 4, 3, 'white')
   })
   loot.forEach(([x, b], i) => {
-    if (found[i]) return
+    if (found[i]) {
+      if (chests.includes(i)) {
+        // Leave the lid open so explored rooms stay recognizable.
+        r(x - 12, b - 20, 24, 20, ink)
+        r(x - 10, b - 18, 20, 7, '#744126')
+        r(x - 9, b - 17, 18, 5, '#34202a')
+        r(x - 10, b - 6, 20, 4, '#834526')
+        r(x - 10, b - 7, 20, 1, '#b97539')
+        r(x - 2, b - 7, 4, 3, '#b4a276')
+      }
+      return
+    }
     if (chests.includes(i)) {
       r(x - 12, b - 17, 24, 17, ink)
       r(x - 10, b - 15, 20, 13, '#99401d')
@@ -170,17 +209,48 @@ export function animate(
       r(x, y, i % 6 ? 1 : 2, i % 6 ? 1 : 2, '#ffffffbc')
   }
 }
+const shells = ['#ffb91f', '#ff588b', '#51fbea', '#c89aff', '#7ccaff']
 export function fireworks(c: CanvasRenderingContext2D, t: number, w: number, h: number) {
-  for (let i = 1; i <= 9; i++) {
-    const u = (t * 0.56 + i / 9) % 1,
-      x = w * ((i * 0.732) % 1),
-      y = h * (0.08 + ((i * 0.381) % 0.67))
-    c.globalAlpha = Math.min(1, 3 * (1 - u))
-    for (let j = 0; j < 46; j++) {
-      const a = j * 2.4,
-        d = Math.sqrt(u) * (55 + (j % 4) * 24)
-      c.fillStyle = ['#ffb91f', '#ff588b', '#51fbea', '#c89aff'][i % 4]!
-      c.fillRect(Math.round(x + Math.sin(a) * d), Math.round(y + Math.cos(a) * d + 70 * u * u), 4, 4)
+  const pixel = Math.min(5, Math.max(2, Math.round(Math.min(w, h) / 190)))
+  const size = Math.min(150, Math.min(w, h) * 0.23)
+  for (let i = 0; i < 8; i++) {
+    const phase = t * 0.43 + i / 8
+    const cycle = Math.floor(phase)
+    const u = phase - cycle
+    const seed = i + cycle * 8
+    const x = w * (0.07 + 0.86 * ((seed * 0.61803) % 1))
+    const y = h * (0.09 + 0.61 * ((seed * 0.417) % 1))
+    const color = shells[seed % shells.length]!
+    // Rising rockets decelerate into the burst, leaving a short ember trail.
+    if (u < 0.24) {
+      for (let j = 0; j < 9; j++) {
+        const v = 1 - u / 0.24 + j * 0.015
+        c.fillStyle = j === 0 ? '#fffecf' : color
+        c.globalAlpha = 1 - j / 9
+        c.fillRect(Math.round(x + v * size * 0.17), Math.round(y + (h - y) * v * v), pixel, pixel * 2)
+      }
+      continue
+    }
+    const age = (u - 0.24) / 0.76
+    const radius = size * (0.7 + (seed % 4) * 0.13)
+    for (let j = 0; j < 40; j++) {
+      const angle = j * 2.4 + seed
+      const speed = radius * (j % 3 === 0 ? 0.55 : 1)
+      const dx = Math.sin(angle) * speed,
+        dy = Math.cos(angle) * speed
+      for (let k = 0; k < 4; k++) {
+        const v = age - k * 0.018
+        if (v < 0) break
+        const distance = 1 - Math.pow(1 - v, 3)
+        c.globalAlpha = (1 - k * 0.24) * Math.min(1, (1 - age) * 2.5)
+        c.fillStyle = k === 0 && (j % 5 === 0 || age < 0.1) ? '#fffad7' : color
+        c.fillRect(
+          Math.round(x + dx * distance),
+          Math.round(y + dy * distance + radius * 0.65 * v * v),
+          pixel,
+          pixel,
+        )
+      }
     }
   }
   c.globalAlpha = 1

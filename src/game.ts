@@ -3,7 +3,10 @@ export function newRun(): Run {
   const faults: number[][] = Array.from({ length: 5 }, () => [])
   const tools = [0, 1, 2, 3, 4, 5]
   const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]!
-  for (const tool of tools) {
+  // Randomize the guaranteed repairs so any tool can be the extra fault.
+  const remaining = [...tools]
+  while (remaining.length) {
+    const tool = remaining.splice(Math.floor(Math.random() * remaining.length), 1)[0]!
     const choices = faults.filter((a) => a.length < 3)
     const empty = choices.filter((a) => !a.length)
     pick(empty.length ? empty : choices).push(tool)
@@ -57,21 +60,21 @@ export const en = {
     'Electric Blast Furnace',
     'Large Steam Turbine',
     'Large Chemical Reactor',
-    'Industrial Grinder',
+    'Industrial Maceration Stack',
     'Vacuum Freezer',
   ],
   tools: ['Wrench', 'Hammer', 'Screwdriver', 'Soft Mallet', 'Soldering Iron', 'Crowbar'],
   faults: [
     'Loose pipe',
-    'Dented casing',
+    'Dented plating',
     'Loose screws',
-    'Stuck rotor',
-    'Broken circuit',
-    'Jammed hatch',
+    'Stuck mechanism',
+    'Burnt circuit',
+    'Foreign object',
   ],
   hints: [
     'Check the furnace chest',
-    'Look beside the grinder',
+    'Look beside the maceration stack',
     'Check the turbine chest',
     'Look beside the reactor',
     'Check the freezer chest',
@@ -110,24 +113,24 @@ export const ru: typeof en = {
     'Электрическая доменная печь',
     'Большая паровая турбина',
     'Большой химический реактор',
-    'Промышленная дробильная установка',
-    'Вакуумная морозильная камера',
+    'Промышленный дробитель',
+    'Вакуумный морозильник',
   ],
   tools: ['Гаечный ключ', 'Молоток', 'Отвёртка', 'Киянка', 'Паяльник', 'Монтировка'],
   faults: [
-    'Труба разболталась',
-    'Вмятина на корпусе',
+    'Труба расшаталась',
+    'Обшивка помята',
     'Винты ослабли',
-    'Ротор застрял',
-    'Схема повреждена',
-    'Люк заклинило',
+    'Что-то застряло',
+    'Схема перегорела',
+    'Посторонний предмет',
   ],
   hints: [
     'Проверьте сундук у печи',
-    'Посмотрите у дробилки',
+    'Посмотрите у дробителя',
     'Проверьте сундук у турбины',
     'Посмотрите у реактора',
-    'Проверьте сундук у морозильной камеры',
+    'Проверьте сундук у морозильника',
     'Осмотрите левую полку у турбины',
   ],
   title: 'Машины',
