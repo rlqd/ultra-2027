@@ -70,3 +70,53 @@ test('pinch zoom and touch drag do not activate a machine', async ({ page, brows
   await expect(page.locator('.world')).not.toHaveAttribute('style', before!)
   await expect(page.locator('.shade')).toBeHidden()
 })
+
+test('manual locale, audio and a partial repair survive rotation and reload', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('./index.html')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'ultra.run',
+      JSON.stringify({
+        found: [true, true, true, true, true, true],
+        faults: [[0], [0, 1, 2], [0], [0], [0]],
+      }),
+    ),
+  )
+  await page.reload()
+  await page.locator('nav button').nth(1).click()
+  await page.locator('nav button').first().click()
+  await page.locator('.hit').nth(1).click()
+  await page.locator('.bar button').first().click()
+  await expect(page.locator('.row')).toHaveCount(2)
+  await page.setViewportSize({ width: 667, height: 375 })
+  await expect(page.locator('.row').last()).toBeInViewport()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
+  await expect(page.locator('nav button').first()).toHaveAttribute('aria-pressed', 'false')
+  await page.locator('.hit').nth(1).click()
+  await expect(page.locator('.row')).toHaveCount(2)
+  await expect(page.locator('h2')).toHaveText('Большая паровая турбина')
+  await page.locator('.row').last().click()
+  await page.locator('.row').last().click()
+  await expect(page.locator('.progress')).toContainText('1/5')
+  await page.locator('nav button').last().click()
+  await page.locator('.action').click()
+  await page.locator('.action').last().click()
+  await expect(page.locator('.progress')).toContainText('0/5')
+  await expect(page.locator('.empty')).toHaveCount(6)
+})
+test('game stays interactive with browser storage disabled', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('storage disabled')
+      },
+    }),
+  )
+  await page.goto('./index.html')
+  await page.locator('.hit').nth(5).click()
+  await expect(page.locator('.empty')).toHaveCount(5)
+  await page.locator('.hit').first().click()
+  await expect(page.locator('.row').first()).toBeVisible()
+})
