@@ -129,3 +129,27 @@ test('game stays interactive with browser storage disabled', async ({ page }) =>
   await page.locator('.hit').first().click()
   await expect(page.locator('.part.damaged').first()).toBeVisible()
 })
+
+test('Russian language switch loads the bundled pixel font and preserves the tab title', async ({
+  page,
+}) => {
+  await page.goto('./index.html')
+  await expect(page).toHaveTitle('GTNH 4.0')
+  await page.locator('nav button').nth(1).click()
+  await expect(page.locator('.progress')).toContainText('Машины')
+  const result = await page.evaluate(async () => {
+    const family = getComputedStyle(document.querySelector('.progress span')!).fontFamily
+    const fonts = await document.fonts.load('64px ' + family, 'Машины печь')
+    const ctx = document.createElement('canvas').getContext('2d')!
+    ctx.font = '64px ' + family
+    const height = (s: string) => ctx.measureText(s).actualBoundingBoxAscent
+    return {
+      loaded: fonts.some((f) => f.family.includes('Ultra Cyrillic') && f.status === 'loaded'),
+      lower: height('ьы'),
+      upper: height('ЬЫ'),
+    }
+  })
+  expect(result.loaded).toBe(true)
+  expect(result.lower).toBeLessThan(result.upper)
+  await expect(page).toHaveTitle('GTNH 4.0')
+})

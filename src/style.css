@@ -1,7 +1,12 @@
 @import '@fontsource/jersey-10/latin.css';
 @import '@fontsource/press-start-2p/latin.css';
-@import '@fontsource/exo-2/cyrillic-600.css';
-@import '@fontsource/exo-2/latin-600.css';
+@font-face {
+  font-family: 'Ultra Cyrillic';
+  font-weight: 400;
+  font-display: block;
+  src: url('./assets/ultra-cyrillic.woff2') format('woff2');
+  unicode-range: U+0401, U+0410-044F, U+0451;
+}
 * {
   box-sizing: border-box;
   user-select: none;
@@ -21,15 +26,11 @@ body {
   --slot: clamp(44px, 7.4vh, 74px);
 }
 html:lang(ru) body {
-  font:
-    600 18px/1.35 'Exo 2',
-    sans-serif;
-}
-html:lang(ru) :is(h2, b) {
-  font-weight: 600;
+  font-family: 'Ultra Cyrillic', 'Jersey 10', monospace;
+  line-height: 1.1;
 }
 html:lang(ru) p {
-  line-height: 1.4;
+  line-height: 1.15;
 }
 html:lang(ru) .victory h2 {
   font-family: inherit;
@@ -361,9 +362,6 @@ h1,
     --edge: 10px;
     font-size: 22px;
   }
-  html:lang(ru) body {
-    font-size: 16px;
-  }
   .progress {
     gap: 7px;
     padding: 6px 10px 8px;
@@ -400,7 +398,12 @@ h1,
 }
 @media (max-height: 510px) {
   html:lang(ru) .help section {
-    padding-block: 12px;
+    width: min(94vw, 540px);
+    padding-block: 10px;
+    font-size: 20px;
+  }
+  html:lang(ru) .machine section {
+    line-height: 1;
   }
   body {
     --slot: 40px;
@@ -545,9 +548,6 @@ h1,
     width: min(94vw, 460px);
     padding: 12px 14px 9px;
     font-size: 21px;
-  }
-  html:lang(ru) .machine section {
-    font-size: 16px;
   }
   .machine h2 {
     font-size: 1.05em;
