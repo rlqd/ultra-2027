@@ -118,87 +118,150 @@ export function drawHatch(c: CanvasRenderingContext2D, machine: number, faults: 
     for (let j = 4; j <= 20; j += 8) r(x + j, 1, 2, 5, shadow)
   }
   for (let x = 66; x < 114; x += 8) for (let j = 0; j < 4; j++) r(x + j, 98 - j, 4, 1, '#f4b542')
+  r(6, 7, 168, 86, '#08101e55')
   for (const [id, x, y] of layouts[machine]!) {
     const bad = faults.includes(id)
     c.save()
     c.translate(x, y)
     if (id === 0) {
-      // Split pipe union and a dripping leak.
+      // Copper elbows feed a union. The loose half drops out of alignment.
       for (const side of [-1, 1]) {
-        const a = side < 0 ? -24 : bad ? 4 : 0,
-          dy = bad && side > 0 ? 4 : 0
-        metal(a, -8 + dy, side > 0 ? 24 - a : 24, 15, '#b86632', '#ffcb72', '#652e26')
-        r(a + 2, -4 + dy, 16, 2, '#f5a14c')
-        metal(side < 0 ? -12 : bad ? 5 : 1, -11 + dy, 10, 21)
-        r(side < 0 ? -9 : bad ? 8 : 4, -8 + dy, 3, 14, shadow)
+        c.save()
+        c.scale(side, 1)
+        c.translate(0, side === 1 && bad ? 3 : -4)
+        const offset = bad ? 4 : 0
+        const bend = side === 1 ? 1 : -1
+        c.scale(1, bend)
+        for (let j = 0; j < 12; j++) {
+          const shade = [
+            ink,
+            '#ffbb65',
+            '#ffda96',
+            '#ffaa48',
+            '#e58230',
+            '#e58230',
+            '#c9632a',
+            '#b14b23',
+            '#853619',
+            '#592921',
+            '#592921',
+            ink,
+          ][j]!
+          r(offset, j - 6, 21 - offset, 1, shade)
+          r(20 - j, -3, 1, 15, shade)
+        }
+        for (let j = 0; j < 4; j++) r(17 + j, -6 + j, 5 - j, 1, ink)
+        r(15, -5, 2, 4, '#ffce81')
+        metal(7, 9, 16, 6, '#a0552c', '#ffcd77', '#603328')
+        metal(offset, -9, 6, 18, '#889eb1', '#dbedfe', '#3c485f')
+        r(offset + 2, -4, 2, 9, '#c0d5db')
+        c.restore()
       }
       if (bad) {
-        r(-2, -8, 6, 16, ink)
-        r(0, 1, 2, 8, '#6cfaff')
-        const fall = (t * 1.6) % 1
-        r(-1, 8 + fall * 8, 4, 4, '#2abfff')
-        r(0, 8 + fall * 8, 2, 2, '#d9ffff')
+        r(-4, -9, 8, 17, ink)
+        r(-5, -4, 6, 3, '#46e9ff')
+        r(-2, -3, 3, 10, '#009be1')
+        r(-2, -3, 1, 9, '#b3ffff')
+        const y = 6 + Math.floor(6 * ((t * 1.55) % 1))
+        for (let j = 0; j < 4; j++) r(-1 - j, y + j, 1 + 2 * j, 5, '#119bf1')
+        r(-3, y + 3, 5, 4, '#38dcff')
+        r(-3, y + 3, 2, 2, '#edffff')
       }
     } else if (id === 1) {
-      // Pressed armour plate. The crushed section has a deep shadow and torn lip.
-      metal(-21, -15, 42, 30, '#92a3b4', '#e1edf3')
-      metal(-15, -11, 30, 22, steel, '#afc3d7', shadow)
+      // Riveted sheet metal folds inward at the impact. The edge bands bend with it.
+      for (let j = -21; j <= 21; j++) {
+        const fold = bad ? Math.max(0, 1 - Math.abs(j + 2) / 14) : 0
+        const y = -15 + Math.round(fold * 7)
+        const h = 31 - Math.round(fold * 4)
+        r(j, y, 1, h, ink)
+        if (Math.abs(j) === 21) continue
+        r(j, y + 1, 1, h - 2, shadow)
+        r(j, y + 1, 1, h - 4, shine)
+        r(j, y + 3, 1, h - 7, Math.abs(j) > 18 ? steel : '#a4b7c8')
+        if (Math.abs(j) < 14) {
+          for (let k = 0; k < 4; k++) r(j, y + 3 + k, 1, 1, (j + k + 16) % 8 < 4 ? '#202739' : '#ffc747')
+        }
+      }
       for (const a of [-17, 17]) for (const b of [-11, 11]) bolt(a, b)
       if (bad) {
-        for (let j = -8; j <= 8; j++) {
-          const w = 11 - Math.floor(Math.abs(j) * 0.8)
-          r(-w, j, w * 2, 1, j < -4 ? ink : j < 5 ? '#354154' : '#bfcccf')
+        for (let j = -13; j <= 13; j++) {
+          const d = 1 - Math.abs(j) / 14
+          const top = -4 + Math.abs(j) * 0.44,
+            depth = Math.round(12 * d)
+          r(j - 1, top, 1, depth + 2, shine)
+          r(j - 1, top, 1, depth, j < 0 ? '#64748a' : '#435168')
+          r(j - 1, top, 1, Math.round(6 * d), '#28354c')
         }
-        for (const [a, b] of [
-          [-16, -8],
-          [13, -12],
-          [16, 6],
-          [-9, 11],
-        ] as const)
-          line(0, 0, a, b, '#202434', 2)
-        r(-3, -3, 7, 6, ink)
-        r(-1, -1, 3, 2, '#ff7d37')
-      } else for (let a = -9; a < 9; a += 6) r(a, -6, 3, 12, '#536479')
+        line(-14, -5, -5, 0, '#536680', 2)
+        line(3, -1, 13, -6, '#657991', 2)
+        line(-11, 10, -5, 6, '#f0f7ff', 2)
+        line(5, 6, 12, 10, shine)
+      } else {
+        for (const y of [-4, 4]) {
+          r(-13, y, 27, 3, steel)
+          r(-13, y, 27, 1, '#e2eef0')
+        }
+      }
     } else if (id === 2) {
-      // Slotted fasteners rise out of their sockets when loose.
-      metal(-21, -11, 42, 23, shadow)
-      for (const a of [-11, 10]) {
-        metal(a - 7, -6, 15, 15, ink, steel)
-        const dy = bad ? (a < 0 ? -10 : -6) : 0
-        if (bad)
-          for (let j = dy; j < 4; j += 3) {
-            r(a - 3, j, 7, 3, shadow)
-            r(a - 4, j, 8, 1, shine)
-          }
-        metal(a - 7, dy - 6, 15, 13, '#adb9c5', '#eefbff')
-        line(a - 4, dy + 3, a + 3, dy - 4, ink, 2)
+      // A pair of cross-head screws in a brass mounting strip.
+      metal(-21, 2, 42, 13, '#99601e', '#fbd369', '#593422')
+      for (const a of [-10, 10]) {
+        r(a - 7, 5, 14, 6, '#543624')
+        r(a - 5, 4, 10, 8, ink)
+        const lift = bad ? (a < 0 ? 16 : 13) : 0
+        const y = 5 - lift + (bad ? Math.round(Math.sin(5 * t + a)) : 0)
         if (bad) {
-          r(a - 9, dy - 7, 2, 4, orange)
-          r(a + 7, dy - 9, 2, 4, orange)
+          r(a - 5, y, 11, 9 - y, ink)
+          r(a - 4, y, 9, 8 - y, steel)
+          for (let j = y + 5; j < 9; j += 3) {
+            line(a - 4, j, a + 4, j - 2, shadow, 2)
+            line(a - 4, j - 1, a + 4, j - 3, shine)
+          }
         }
+        for (let j = -7; j <= 7; j++) {
+          const n = Math.round(Math.sqrt(56 - j * j))
+          r(a - n - 1, y + j, 2 * n + 3, 4, ink)
+          r(a - n, y + j, 2 * n + 1, 3, shadow)
+          r(a - n, y + j, 2 * n + 1, 1, j < -4 ? '#ffffff' : j > 4 ? '#8495a8' : '#c2d5e2')
+        }
+        r(a - 5, y - 1, 11, 3, ink)
+        r(a - 1, y - 5, 3, 11, ink)
       }
     } else if (id === 3) {
-      // Seized rotor in a bearing housing.
-      metal(-18, -16, 36, 32, shadow)
-      for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI) / 5 + (bad ? Math.sin(t * 9) * 0.03 : t * 0.65)
-        r(Math.cos(a) * 13 - 2, Math.sin(a) * 13 - 2, 5, 5, bad ? '#d67936' : shine)
+      // Interlocked spur gears stall together. A repaired pair counter-rotates.
+      metal(-22, -16, 44, 32, '#1c2737', '#58657b', ink)
+      const turn = bad ? 0.095 * Math.sin(t * 10) : t * 0.85
+      for (const side of [-1, 1]) {
+        const cx = side * 10,
+          cy = side * 3
+        const angle = side * turn + 0.29 + (side === 1 ? Math.PI / 8 : 0)
+        const face = side === 1 ? (bad ? '#dc762d' : '#f5ad3b') : bad ? '#c58e61' : '#c6deec'
+        for (let j = -12; j <= 12; j++)
+          for (let k = -12; k <= 12; k++) {
+            const d = Math.hypot(k, j)
+            const radius = Math.cos(8 * (Math.atan2(j, k) - angle)) > 0 ? 12 : 8.5
+            if (d > radius) continue
+            const col =
+              d < 2.5
+                ? ink
+                : d < 4
+                  ? face
+                  : d < 6
+                    ? '#37445c'
+                    : d > radius - 1.2
+                      ? j < 0
+                        ? '#fff1cf'
+                        : '#6a5040'
+                      : face
+            r(cx + k, cy + j, 1, 1, col)
+          }
       }
-      for (let j = -12; j <= 12; j++) {
-        const n = Math.round(Math.sqrt(144 - j * j))
-        r(-n, j, 2 * n + 1, 1, bad ? '#a24a29' : steel)
-      }
-      for (let i = 0; i < 5; i++) {
-        const a = i * Math.PI * 0.4 + (bad ? Math.sin(t * 9) * 0.03 : t * 0.65)
-        r(Math.cos(a) * 8 - 2, Math.sin(a) * 8 - 2, 4, 4, ink)
-      }
-      metal(-5, -5, 11, 11, bad ? '#ff7531' : color)
       if (bad) {
-        line(-6, -5, 4, 5, ink, 3)
-        line(-5, 5, 5, -5, ink, 3)
-        line(-5, -5, 5, 5, '#ffcf57', 2)
-        line(-5, 5, 5, -5, '#ffcf57', 2)
-        for (let j = 0; j < 3; j++) spark(11, -6, j)
+        for (const side of [-1, 1]) {
+          line(0, side * 6, side * 4, side * 12, orange, 2)
+          line(0, side * 6, -side * 3, side * 9, '#ffef83', 2)
+        }
+        for (let j = 0; j < 3; j++) spark(1, -2, j)
       }
     } else if (id === 4) {
       metal(-21, -15, 42, 30, '#19615a', '#52bd9d', '#123632')
